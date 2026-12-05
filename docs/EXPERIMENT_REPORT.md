@@ -1789,3 +1789,14 @@ Jason: "I've got bad eyesight. LOL. Can we increase the text size in the menus t
   - **Elsewhere:** messages on the right wrap instead of running off the edge, and the touch zoom slider moves down below the taller status box. The wardrobe's buttons are wider, so the stars and "Fluffy Slippers" aren't cut off.
 - **Tested:** the new `bigtext` test opens every menu at both screen shapes and checks each one is entirely on screen. That's the creator, save slots, pause, Bag, chest, all 8 shop tabs, the forge, journal, wardrobe, kitchen, garden, Port Home question, adventure and level pickers, a lore page, the designer, and the death and victory screens. It photographs each, at 26 checks per shape. The `ui`, `touch`, `wardrobe` and `decor` tests also pass.
 
+## Follow-up 57: no "follow the golden rings" in the cabin (Dec 5)
+
+Jason's screenshot from the cabin, in an Insane adventure, showed "Follow the golden rings all the way home." at the top of the screen. He said yes to fixing it.
+
+- **Why:** a new adventure starts the quest list over, so the Sky Ride quest ("flight home") isn't done again until you fly home in that adventure. Port Home still works, because you've finished an adventure before. Once home, the objective looked at the quest list, decided you hadn't flown home yet, and showed the Sky Ride's line, even though you were standing in the cabin.
+- **Fix:** at home, the objective asks the home world whether you're actually flying (`HomeWorld.landed`) instead of guessing from the quest list. In the cabin it now says "Home at last! The family portal in the yard leads to any level, or a whole new adventure." During a real Sky Ride, the first one or "the Sky Ride again", it still says to follow the rings.
+- **Tested:**
+  - **New `homeobjective` test:** a new Insane adventure, Port Home from the Vault, check the objective in the cabin.
+  - **Still checked:** the Sky Ride-again objective in the `levels` test, plus the `homeflight` and `porthome` tests.
+- **Also:** the cloud workspace was replaced since the last session, so Godot 4.5.1, its web export templates and the test runners were set up again.
+

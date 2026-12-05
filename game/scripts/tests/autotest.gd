@@ -367,6 +367,9 @@ func _run() -> void:
 	elif mode == "bigtext":
 		if await _bigtext_test():
 			return
+	elif mode == "homeobjective":
+		if await _homeobjective_test():
+			return
 	elif mode == "brushing":
 		await _brushing_test()
 	elif mode == "balloon2":
@@ -6088,6 +6091,34 @@ func _garden_test() -> bool:
 	Game.save_slot()
 	var sv: Dictionary = Game.read_slot(Game.active_slot)
 	check("gd_saved", String((sv.get("garden_plots", []) as Array)[3].plant) == "heartberry" and bool(sv.get("garden_starter", false)))
+	_finish()
+	return true
+
+# --- Port Home in a new adventure: no "follow the golden rings" in the cabin (Jason, Nov 26)
+func _homeobjective_test() -> bool:
+	if not Game.get_meta("ho_phase", false):
+		for i in Game.SAVE_SLOTS:
+			Game.delete_slot(i)
+		await _start()
+		Game.set_meta("ho_phase", true)
+		Game.level = 23
+		Game.flags["adventure_done"] = true
+		Game.new_adventure("insane", true)          # (the quest list starts over)
+		check("ho_new_adventure", Game.quest_state("flight_home") != "done" and Game.can_port_home(), Game.quest_state("flight_home"))
+		main._travel("vault")
+		return true
+	if Game.get_meta("ho_phase", false) and not Game.get_meta("ho_ported", false):
+		Game.set_meta("ho_ported", true)
+		await wait(3.0)
+		player = main.player
+		main._port_home()
+		return true
+	await wait(3.0)
+	player = main.player
+	var w: HomeWorld = main.world
+	check("ho_home_and_landed", Game.zone == "home" and w.landed and w.cabin.is_inside(player.global_position), "%s %s" % [Game.zone, w.landed])
+	check("ho_no_rings_line", not Game.objective.contains("golden rings") and Game.objective.begins_with("Home at last"), Game.objective)
+	await shot("ho_01_home_objective")
 	_finish()
 	return true
 

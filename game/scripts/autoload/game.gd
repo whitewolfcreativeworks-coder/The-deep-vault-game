@@ -1602,7 +1602,11 @@ func forest_objective() -> String:
 	if zone == "cloud":
 		return cloud_objective()
 	if zone == "home":
-		if flags.get("ride_again", false) or quest_state("flight_home") != "done":
+		# only while you're really flying home (Jason, Nov 26: after Port Home in a new
+		# adventure the quest list starts over, and it said this in the cabin)
+		var hw = get_tree().current_scene.get("world") if get_tree().current_scene else null
+		var flying: bool = (not hw.landed) if hw is HomeWorld else (flags.get("ride_again", false) or quest_state("flight_home") != "done")
+		if flying:
 			return "Follow the golden rings all the way home."
 		if flags.get("adventure_done", false):
 			return "Home at last! The family portal in the yard leads to any level, or a whole new adventure."
